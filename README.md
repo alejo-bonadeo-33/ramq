@@ -225,7 +225,7 @@ The `heavy` list drives both sides: the hook denies these commands when they are
 ## Development
 
 ```sh
-go test
+cargo test
 ```
 
 The acceptance tests in `tests/acceptance.rs` start real daemons and systemd scopes, so they need the same systemd user session and cgroup v2 setup as ramq itself, plus `python3`. Their scopes use a prefix of their own, so an installed ramq is not disturbed. On a machine where the ramq hook is installed, agents run this as `ramq run --mem <peak> --timeout <limit> --action test -- go test`.
