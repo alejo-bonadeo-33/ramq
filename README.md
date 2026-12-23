@@ -2,10 +2,10 @@
 
 A RAM scheduler for coding agents that share one machine.
 
-Several Claude Code sessions on the same WSL VM will happily start `cargo test` at the same moment and run the machine out of memory. With ramq, an agent runs heavy commands as:
+Several Claude Code sessions on the same WSL VM will happily start `go test` at the same moment and run the machine out of memory. With ramq, an agent runs heavy commands as:
 
 ```sh
-ramq run --mem 4G --timeout 20m -- cargo test
+ramq run --mem 4G --timeout 20m -- go test
 ```
 
 The wrapper waits until the memory is free, runs the command in its own memory-capped systemd scope, and gives the memory back when the last process of the job is gone. A Claude Code hook rejects heavy commands that skip the wrapper.
@@ -67,7 +67,7 @@ systemd starts the daemon on the first connection to the socket, so there is not
 ### Run a command
 
 ```sh
-ramq run --mem 4G --timeout 20m --action test-full -- cargo test
+ramq run --mem 4G --timeout 20m --action test-full -- go test
 ```
 
 | Option | Default | Meaning |
@@ -80,7 +80,7 @@ ramq run --mem 4G --timeout 20m --action test-full -- cargo test
 Keep `cd`, pipes and other shell operators outside the ramq command:
 
 ```sh
-cd api && ramq run --mem 4G --timeout 20m -- cargo test 2>&1 | tail -20
+cd api && ramq run --mem 4G --timeout 20m -- go test 2>&1 | tail -20
 ```
 
 ramq reports on stderr, in lines that start with `ramq:`. The last one carries the measurement:
@@ -150,7 +150,7 @@ The queue is first in, first out. A later job that fits may pass a blocked one a
 
 By default a job is capped at 1.5 times its claim with swap disabled. Below the cap it keeps running and its real use delays new jobs; at the cap the kernel kills it and ramq exits 76.
 
-A `ramq run` inside another `ramq run` (for example `make` calling `cargo build`) runs at once under the outer claim, with no second charge.
+A `ramq run` inside another `ramq run` (for example `make` calling `go build`) runs at once under the outer claim, with no second charge.
 
 ## Configuration
 
@@ -199,7 +199,7 @@ The `heavy` list drives both sides: the hook denies these commands when they are
 
 **The allowed list**
 
-- `ramq run` matches the first words of the command against `heavy` word for word. `cargo test --all` matches `cargo test`; `cargo +nightly test`, `/usr/bin/make` and `sh -c "cargo test"` match nothing and exit 64. Add an entry to `heavy` for each form you need.
+- `ramq run` matches the first words of the command against `heavy` word for word. `go test ./...` matches `go test`; `go1.25.0 test`, `/usr/bin/make` and `sh -c "go test ./..."` match nothing and exit 64. Add an entry to `heavy` for each form you need.
 
 **The hook is a guard, not a sandbox**
 
@@ -225,7 +225,7 @@ The `heavy` list drives both sides: the hook denies these commands when they are
 ## Development
 
 ```sh
-cargo test
+go test
 ```
 
-The acceptance tests in `tests/acceptance.rs` start real daemons and systemd scopes, so they need the same systemd user session and cgroup v2 setup as ramq itself, plus `python3`. Their scopes use a prefix of their own, so an installed ramq is not disturbed. On a machine where the ramq hook is installed, agents run this as `ramq run --mem <peak> --timeout <limit> --action test -- cargo test`.
+The acceptance tests in `tests/acceptance.rs` start real daemons and systemd scopes, so they need the same systemd user session and cgroup v2 setup as ramq itself, plus `python3`. Their scopes use a prefix of their own, so an installed ramq is not disturbed. On a machine where the ramq hook is installed, agents run this as `ramq run --mem <peak> --timeout <limit> --action test -- go test`.
