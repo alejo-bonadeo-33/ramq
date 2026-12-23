@@ -1,0 +1,9 @@
+[Unit]
+Description=ramq RAM scheduler (socket)
+
+[Socket]
+ListenStream=%t/ramq.sock
+SocketMode=0600
+
+[Install]
+WantedBy=sockets.target

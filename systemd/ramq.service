@@ -1,0 +1,13 @@
+[Unit]
+Description=ramq RAM scheduler (daemon)
+Requires=ramq.socket
+After=ramq.socket
+
+[Service]
+# `ramq setup` (build step 3) writes the real path of the binary here.
+ExecStart=%h/.cargo/bin/ramq daemon
+# The listening socket arrives as stdin, so ramq needs no raw file descriptor.
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+Restart=on-failure
