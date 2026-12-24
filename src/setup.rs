@@ -20,6 +20,9 @@ Run builds, test suites, type checks and bundlers as:
 - Use run_in_background: true if the command may take over 2 minutes. Do not poll; you will be
   told when it exits.
 - Put cd and shell operators outside: cd api && ramq run --mem 4G --timeout 20m -- cargo test
+- Exit 64, command not on the list: if it is a build, test, lint or type check, you may add its
+  first words to `heavy` in ~/.config/ramq/config.toml and retry. Keep every existing entry, change
+  nothing else there, and tell me what you added. Do not run it without ramq.
 - Exit 75: never ran, memory was busy. Do other work and retry.
 - Exit 124: ran out of time. Check for a hang before raising --timeout.
 - Exit 76: hit the memory cap. Retry with a higher --mem or fewer parallel jobs. Exit 77: the whole
@@ -201,7 +204,7 @@ mod tests {
             INSTRUCTIONS
                 .contains("ramq run --mem <peak> --timeout <limit> --action <name> -- <command>")
         );
-        for code in ["Exit 75", "Exit 124", "Exit 76", "Exit 77"] {
+        for code in ["Exit 64", "Exit 75", "Exit 124", "Exit 76", "Exit 77"] {
             assert!(INSTRUCTIONS.contains(code), "{code}");
         }
         assert!(INSTRUCTIONS.contains("Run ramq history first"));
