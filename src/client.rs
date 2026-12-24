@@ -56,7 +56,7 @@ pub fn run(args: RunArgs) -> u8 {
         .join(" ");
     if !config.allows(&args.command) {
         eprintln!(
-            "ramq: `{shown}` is not a command ramq may run. It accepts only commands that start with an entry of [commands] heavy in the config, such as `cargo test` or `make`."
+            "ramq: `{shown}` is not a command ramq may run, so it did not start. If it is a build, test, lint or type check, add its first words (such as `go vet`) to [commands] heavy in ~/.config/ramq/config.toml and retry. That list replaces the built-in one, so keep every existing entry. Change no other setting, and tell the user what you added. Do not run it without ramq."
         );
         return exit::USAGE;
     }

@@ -1273,6 +1273,10 @@ fn exit_codes() {
         last(&stderr).starts_with("ramq: `cargo test` is not a command ramq may run"),
         "{stderr}"
     );
+    assert!(
+        last(&stderr).contains("heavy in ~/.config/ramq/config.toml"),
+        "says where to add it: {stderr}"
+    );
     let (code, stdout, stderr) = run(
         &["--mem", "20G", "--timeout", "1m"],
         &["sh", "-c", "echo ran"],
